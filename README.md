@@ -1,0 +1,121 @@
+# Asara Kopi
+
+Toko online satu merek untuk kopi siap minum. Dibangun dengan Next.js (App Router),
+Tailwind CSS, dan SQLite.
+
+## Menjalankan lokal
+
+```bash
+npm install
+cp .env.example .env.local   # isi AUTH_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+npm run seed                 # database + admin + produk contoh
+npm run dev                  # http://localhost:3000
+```
+
+Jika `ADMIN_PASSWORD` tidak diisi saat seed, skrip membuat kata sandi acak dan
+menampilkannya di terminal. Tidak ada kata sandi bawaan di repository ini.
+
+Panel admin: `/admin`.
+
+Build produksi:
+
+```bash
+npm run build
+npm run start
+```
+
+## Standalone
+
+`next.config.ts` memakai `output: "standalone"`. Setelah build:
+
+```bash
+npm run build
+npm run standalone
+node .next/standalone/server.js
+```
+
+`npm run standalone` menyalin `public`, aset statis, dan `lib/schema.sql` ke folder
+standalone. Lokasi data bisa diatur dengan `DATA_DIR` (default `./data`).
+
+## Docker
+
+```bash
+cp .env.example .env.production
+docker compose up --build -d
+```
+
+Data tersimpan di volume `./data` (database SQLite dan bukti pembayaran).
+
+## Deploy otomatis
+
+Workflow `.github/workflows/deploy.yml` berjalan setiap push ke `main`:
+
+1. install, build, dan typecheck;
+2. membangun image Docker;
+3. mendorong image ke `ghcr.io/farishtaenggar/asarakopi` (`latest` + SHA).
+
+Untuk auto-redeploy ke VPS, siapkan server dengan Docker, lalu tambahkan:
+
+**Repository variable**
+
+- `DEPLOY_ENABLED=true`
+
+**Repository secrets**
+
+- `DEPLOY_HOST` — IP/domain server
+- `DEPLOY_USER` — user SSH
+- `DEPLOY_SSH_KEY` — private key SSH
+- `DEPLOY_ENV_FILE` — path absolut `.env.production` di server
+- `DEPLOY_DATA_PATH` — folder data persisten di server
+
+Di server, buat folder data dan file env:
+
+```bash
+mkdir -p /opt/asarakopi/data
+cat > /opt/asarakopi/.env.production <<'EOF'
+AUTH_SECRET=string-acak-panjang
+ADMIN_EMAIL=admin@domainkamu.com
+ADMIN_PASSWORD=password-kuat
+EOF
+```
+
+Workflow akan pull image, mengganti container `asarakopi`, dan memasang volume data.
+Jika variabel `DEPLOY_ENABLED` belum dibuat, hanya image yang dibangun dan diunggah.
+
+Catatan: package GHCR bisa jadi privat. Atur visibilitas package menjadi public,
+atau login `docker` di server, agar server bisa menarik image.
+
+## Alur pesanan
+
+1. Pelanggan daftar/masuk (email + kata sandi).
+2. Pilih varian, masukkan keranjang, checkout dengan alamat.
+3. Status awal: **Menunggu konfirmasi ongkir**.
+4. Admin mengisi kurir + ongkir → total dan batas bayar muncul.
+5. Pelanggan transfer/QRIS, lalu unggah bukti di halaman pesanan.
+6. Admin verifikasi (atau minta unggah ulang).
+7. Admin proses → kirim + nomor resi → selesai.
+8. Pesanan yang lewat batas bayar otomatis kedaluwarsa dan stok dikembalikan.
+
+## Penyimpanan
+
+- Database: `data/asara.db` (SQLite, WAL).
+- Unggahan: `data/uploads/` (foto produk & bukti pembayaran).
+- Bukti pembayaran hanya bisa diakses pemilik pesanan atau admin lewat
+  `/api/files/[nama]`.
+
+Cadangkan folder `data/` secara berkala. Folder ini diabaikan Git.
+
+## Pengaturan toko
+
+Diubah dari `/admin/settings`: identitas toko, tagline, lokasi, WhatsApp, Instagram,
+rekening, info QRIS, batas waktu pembayaran, dan catatan pengiriman.
+
+## Catatan teknis
+
+- `.npmrc` menambahkan `--experimental-require-module` agar Tailwind 4 dapat dimuat
+  pada Node 22.11. Node 22.12+ tidak memerlukannya.
+- `better-sqlite3` dipatok ke `11.10.0` karena versi 13 gagal dimuat pada Node 22.11.
+- Ongkir dikonfirmasi admin secara manual; belum ada integrasi kurir.
+- WhatsApp hanya untuk bantuan, bukan kanal pemesanan.
+- QRIS masih berupa informasi teks; belum ada unggah gambar QRIS.
+- Belum ada reset kata sandi atau verifikasi email.

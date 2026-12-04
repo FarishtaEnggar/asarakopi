@@ -1,0 +1,13 @@
+services:
+  asara:
+    build: .
+    image: ghcr.io/farishtaenggar/asarakopi:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.production
+    environment:
+      DATA_DIR: /app/data
+    volumes:
+      - ./data:/app/data
