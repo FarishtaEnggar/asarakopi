@@ -3,6 +3,9 @@
 Toko online satu merek untuk kopi siap minum. Dibangun dengan Next.js (App Router),
 Tailwind CSS, dan SQLite.
 
+**Live:** https://farishtaenggar.biz.id/kopi
+**Admin:** https://farishtaenggar.biz.id/kopi/admin
+
 ## Menjalankan lokal
 
 ```bash
@@ -37,6 +40,9 @@ node .next/standalone/server.js
 `npm run standalone` menyalin `public`, aset statis, dan `lib/schema.sql` ke folder
 standalone. Lokasi data bisa diatur dengan `DATA_DIR` (default `./data`).
 
+Jika build dijalankan dengan `NEXT_PUBLIC_BASE_PATH=/kopi`, aplikasi disajikan di
+sub-path `/kopi` (juga saat runtime). Tanpa variabel itu, aplikasi berjalan di root.
+
 ## Docker
 
 ```bash
@@ -51,39 +57,22 @@ Data tersimpan di volume `./data` (database SQLite dan bukti pembayaran).
 Workflow `.github/workflows/deploy.yml` berjalan setiap push ke `main`:
 
 1. install, build, dan typecheck;
-2. membangun image Docker;
-3. mendorong image ke `ghcr.io/farishtaenggar/asarakopi` (`latest` + SHA).
+2. membangun image Docker dengan `NEXT_PUBLIC_BASE_PATH=/kopi`;
+3. mendorong image ke `ghcr.io/farishtaenggar/asarakopi` dengan tag `latest`,
+   `sha-<commit>`, dan `<commit>`.
 
-Untuk auto-redeploy ke VPS, siapkan server dengan Docker, lalu tambahkan:
+Di server Portainer:
 
-**Repository variable**
+- Stack **Toko Online** (Git: `docker-compose.portainer.yml`) menjalankan container
+  `asara-kopi` dari image GHCR, volume `asara_data`, dan network `edge`.
+- Portainer stack webhook + stack **Toko Online Autodeploy** (container
+  `toko-online-autodeploy`) memeriksa commit `main` setiap 180 detik. Begitu image
+  `sha-<commit>` tersedia, poller memanggil webhook dan Portainer melakukan redeploy.
+- Caddy merutekan `farishtaenggar.biz.id/kopi` ke `asara-kopi:3000`.
 
-- `DEPLOY_ENABLED=true`
-
-**Repository secrets**
-
-- `DEPLOY_HOST` — IP/domain server
-- `DEPLOY_USER` — user SSH
-- `DEPLOY_SSH_KEY` — private key SSH
-- `DEPLOY_ENV_FILE` — path absolut `.env.production` di server
-- `DEPLOY_DATA_PATH` — folder data persisten di server
-
-Di server, buat folder data dan file env:
-
-```bash
-mkdir -p /opt/asarakopi/data
-cat > /opt/asarakopi/.env.production <<'EOF'
-AUTH_SECRET=string-acak-panjang
-ADMIN_EMAIL=admin@domainkamu.com
-ADMIN_PASSWORD=password-kuat
-EOF
-```
-
-Workflow akan pull image, mengganti container `asarakopi`, dan memasang volume data.
-Jika variabel `DEPLOY_ENABLED` belum dibuat, hanya image yang dibangun dan diunggah.
-
-Catatan: package GHCR bisa jadi privat. Atur visibilitas package menjadi public,
-atau login `docker` di server, agar server bisa menarik image.
+Artinya setiap commit ke `main` akan otomatis dibangun dan digulirkan ke server,
+tanpa build di server. Rahasia deployment hanya disimpan di environment stack
+Portainer, bukan di repository.
 
 ## Alur pesanan
 

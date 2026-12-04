@@ -58,27 +58,3 @@ jobs:
             ${{ env.IMAGE }}:sha-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-  deploy:
-    needs: build
-    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
-          script: |
-            set -e
-            docker pull ${{ env.IMAGE }}:latest
-            docker rm -f asarakopi || true
-            docker run -d \
-              --name asarakopi \
-              --restart unless-stopped \
-              -p 3000:3000 \
-              --env-file "${{ secrets.DEPLOY_ENV_FILE }}" \
-              -v "${{ secrets.DEPLOY_DATA_PATH }}:/app/data" \
-              ${{ env.IMAGE }}:latest
-            docker image prune -f
