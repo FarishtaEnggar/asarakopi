@@ -5,6 +5,7 @@ import { formatDate, formatRupiah } from "@/lib/money";
 import { StatusBadge } from "@/components/ui";
 import { ArrowLeftIcon } from "@/components/icons";
 import { CopyButton } from "@/components/CopyButton";
+import { fileUrl } from "@/lib/base-path";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import {
@@ -177,7 +178,7 @@ export default async function AdminOrderDetailPage({
                     <div key={proof.id} className="rounded-xl border border-line bg-cream/40 p-2">
                       {proof.file_id.endsWith(".pdf") ? (
                         <a
-                          href={`/api/files/${proof.file_id}`}
+                          href={fileUrl(proof.file_id)}
                           target="_blank"
                           rel="noreferrer"
                           className="btn btn-outline btn-sm w-full"
@@ -185,10 +186,10 @@ export default async function AdminOrderDetailPage({
                           Buka PDF bukti
                         </a>
                       ) : (
-                        <a href={`/api/files/${proof.file_id}`} target="_blank" rel="noreferrer">
+                        <a href={fileUrl(proof.file_id)} target="_blank" rel="noreferrer">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={`/api/files/${proof.file_id}`}
+                            src={fileUrl(proof.file_id)}
                             alt="Bukti pembayaran"
                             className="h-52 w-full rounded-lg object-contain"
                           />
@@ -356,7 +357,7 @@ export default async function AdminOrderDetailPage({
                       {proof.note ? ` · ${proof.note}` : ""}
                     </span>
                     <a
-                      href={`/api/files/${proof.file_id}`}
+                      href={fileUrl(proof.file_id)}
                       target="_blank"
                       rel="noreferrer"
                       className="font-semibold text-caramel"

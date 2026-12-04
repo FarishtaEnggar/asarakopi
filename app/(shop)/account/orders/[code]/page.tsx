@@ -11,6 +11,7 @@ import { UploadProofForm } from "@/components/UploadProofForm";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { ClearCartOnMount } from "@/components/ClearCartOnMount";
 import { cancelMyOrderAction } from "@/lib/actions/orders";
+import { fileUrl } from "@/lib/base-path";
 
 export const metadata = { title: "Detail pesanan" };
 
@@ -336,7 +337,7 @@ export default async function OrderDetailPage({
                       </p>
                     </div>
                     <a
-                      href={`/api/files/${proof.file_id}`}
+                      href={fileUrl(proof.file_id)}
                       target="_blank"
                       rel="noreferrer"
                       className="btn btn-outline btn-sm shrink-0"

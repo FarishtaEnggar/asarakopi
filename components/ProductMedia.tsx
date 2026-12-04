@@ -1,4 +1,5 @@
 import { CoffeeBottle } from "./CoffeeBottle";
+import { fileUrl } from "@/lib/base-path";
 
 export function ProductMedia({
   name,
@@ -26,7 +27,7 @@ export function ProductMedia({
       {imageId ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={`/api/files/${imageId}`}
+          src={fileUrl(imageId)}
           alt={name}
           className="h-full w-full object-cover"
         />

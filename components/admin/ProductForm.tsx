@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { createProductAction, updateProductAction } from "@/lib/actions/admin";
 import { SubmitButton } from "@/components/SubmitButton";
+import { fileUrl } from "@/lib/base-path";
 import { PlusIcon, TrashIcon } from "@/components/icons";
 
 type VariantInput = {
@@ -275,7 +276,7 @@ export function ProductForm({
               <div className="mt-3 overflow-hidden rounded-lg border border-line">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={`/api/files/${product.image_id}`}
+                  src={fileUrl(product.image_id)}
                   alt={product.name}
                   className="h-36 w-full object-cover"
                 />
