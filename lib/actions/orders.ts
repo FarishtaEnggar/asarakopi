@@ -215,6 +215,26 @@ export async function uploadProofAction(
   redirect(`/account/orders/${code}?uploaded=1`);
 }
 
+export async function completeMyOrderAction(formData: FormData): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+
+  const code = clean(formData.get("code"));
+  const order = db
+    .prepare("SELECT id, user_id, status FROM orders WHERE code = ?")
+    .get(code) as { id: number; user_id: number; status: string } | undefined;
+
+  if (!order || order.user_id !== user.id) redirect("/account");
+
+  if (order.status === "shipped") {
+    db.prepare(
+      "UPDATE orders SET status = 'completed', updated_at = ? WHERE id = ? AND status = 'shipped'",
+    ).run(nowIso(), order.id);
+  }
+
+  redirect(`/account/orders/${code}?completed=1`);
+}
+
 export async function cancelMyOrderAction(formData: FormData): Promise<void> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");

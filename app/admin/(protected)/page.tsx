@@ -5,6 +5,7 @@ import { formatDate, formatRupiah } from "@/lib/money";
 import { StatusBadge } from "@/components/ui";
 import { ArrowRightIcon, WhatsappIcon } from "@/components/icons";
 import { whatsappLink, getSettings } from "@/lib/settings";
+import { AdminLiveRefresh } from "@/components/AdminLiveRefresh";
 
 export const metadata = { title: "Ringkasan admin" };
 
@@ -58,6 +59,7 @@ export default async function AdminDashboardPage() {
 
   return (
     <div>
+      <AdminLiveRefresh />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Dashboard</p>

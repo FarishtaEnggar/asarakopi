@@ -82,8 +82,13 @@ Portainer, bukan di repository.
 4. Admin mengisi kurir + ongkir → total dan batas bayar muncul.
 5. Pelanggan transfer/QRIS, lalu unggah bukti di halaman pesanan.
 6. Admin verifikasi (atau minta unggah ulang).
-7. Admin proses → kirim + nomor resi → selesai.
-8. Pesanan yang lewat batas bayar otomatis kedaluwarsa dan stok dikembalikan.
+7. Admin proses → kirim + nomor resi.
+8. Pelanggan menekan **“Saya sudah menerima pesanan”** → status **Selesai**.
+9. Pesanan yang lewat batas bayar otomatis kedaluwarsa dan stok dikembalikan.
+
+Status pesanan pelanggan diperbarui otomatis lewat SSE (Server-Sent Events):
+halaman pesanan membaca perubahan database setiap 2 detik dan menyegarkan
+tampilan tanpa reload. Daftar/dashboard admin juga diperbarui otomatis.
 
 ## Penyimpanan
 
@@ -105,6 +110,8 @@ rekening, info QRIS, batas waktu pembayaran, dan catatan pengiriman.
   pada Node 22.11. Node 22.12+ tidak memerlukannya.
 - `better-sqlite3` dipatok ke `11.10.0` karena versi 13 gagal dimuat pada Node 22.11.
 - Ongkir dikonfirmasi admin secara manual; belum ada integrasi kurir.
+- Penyelesaian pesanan dilakukan pelanggan setelah menerima barang; admin hanya
+  mengubah status sampai **Dikirim**.
 - WhatsApp hanya untuk bantuan, bukan kanal pemesanan.
 - QRIS masih berupa informasi teks; belum ada unggah gambar QRIS.
 - Belum ada reset kata sandi atau verifikasi email.

@@ -353,20 +353,6 @@ export async function markShippedAction(formData: FormData): Promise<void> {
   redirect(`${path}?saved=1`);
 }
 
-export async function markCompletedAction(formData: FormData): Promise<void> {
-  await requireAdmin();
-  const id = int(formData.get("id"));
-  const order = getOrder(id);
-  if (!order) fail("/admin/orders", "Pesanan tidak ditemukan.");
-  if (order.status !== "shipped") fail(`/admin/orders/${id}`, "Pesanan belum dikirim.");
-  db.prepare("UPDATE orders SET status = 'completed', updated_at = ? WHERE id = ?").run(
-    nowIso(),
-    id,
-  );
-  revalidatePath(`/admin/orders/${id}`);
-  redirect(`/admin/orders/${id}?saved=1`);
-}
-
 export async function cancelOrderAdminAction(formData: FormData): Promise<void> {
   await requireAdmin();
   const id = int(formData.get("id"));

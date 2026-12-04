@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listOrdersAdmin, statusInfo, ORDER_STATUS } from "@/lib/orders";
 import { formatDate, formatRupiah } from "@/lib/money";
 import { StatusBadge } from "@/components/ui";
+import { AdminLiveRefresh } from "@/components/AdminLiveRefresh";
 
 export const metadata = { title: "Pesanan admin" };
 
@@ -44,6 +45,7 @@ export default async function AdminOrdersPage({
 
   return (
     <div>
+      <AdminLiveRefresh />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Penjualan</p>

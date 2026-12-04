@@ -10,7 +10,8 @@ import { CopyButton } from "@/components/CopyButton";
 import { UploadProofForm } from "@/components/UploadProofForm";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { ClearCartOnMount } from "@/components/ClearCartOnMount";
-import { cancelMyOrderAction } from "@/lib/actions/orders";
+import { OrderLiveRefresh } from "@/components/OrderLiveRefresh";
+import { cancelMyOrderAction, completeMyOrderAction } from "@/lib/actions/orders";
 import { fileUrl } from "@/lib/base-path";
 
 export const metadata = { title: "Detail pesanan" };
@@ -47,6 +48,7 @@ export default async function OrderDetailPage({
     created?: string;
     uploaded?: string;
     cancelled?: string;
+    completed?: string;
   }>;
 }) {
   const { code } = await params;
@@ -68,6 +70,7 @@ export default async function OrderDetailPage({
     ["awaiting_shipping", "awaiting_payment", "awaiting_verification", "payment_rejected"].includes(
       order.status,
     );
+  const canComplete = isOwner && order.status === "shipped";
   const helpHref = whatsappLink(
     settings,
     `Halo Asara Kopi, saya ingin menanyakan pesanan ${order.code}.`,
@@ -99,6 +102,8 @@ export default async function OrderDetailPage({
         </a>
       </div>
 
+      <OrderLiveRefresh code={order.code} initialUpdatedAt={order.updated_at} />
+
       {flags.created && (
         <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
           <strong>Pesanan berhasil dibuat.</strong> Admin akan mengonfirmasi ongkir, lalu
@@ -113,6 +118,11 @@ export default async function OrderDetailPage({
       {flags.cancelled && (
         <div className="mt-6 rounded-xl border border-line bg-paper px-4 py-3 text-sm text-coffee">
           Pesanan sudah dibatalkan.
+        </div>
+      )}
+      {flags.completed && (
+        <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          Terima kasih! Pesanan sudah dikonfirmasi diterima dan ditandai selesai.
         </div>
       )}
 
@@ -313,6 +323,28 @@ export default async function OrderDetailPage({
               </div>
             </div>
           </section>
+
+          {canComplete && (
+            <section className="card border-caramel/40 bg-caramel/[0.05] p-5 sm:p-6">
+              <p className="eyebrow">Konfirmasi penerimaan</p>
+              <h2 className="mt-2 font-display text-xl text-ink">
+                Sudah menerima pesanan?
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-mocha">
+                Jika kopi sudah sampai dan sesuai, tekan tombol di bawah. Status pesanan
+                akan berubah menjadi <strong className="text-coffee">Selesai</strong>.
+              </p>
+              <form action={completeMyOrderAction} className="mt-4">
+                <input type="hidden" name="code" value={order.code} />
+                <ConfirmSubmit
+                  className="btn btn-primary w-full"
+                  message="Konfirmasi bahwa pesanan sudah diterima dan selesai?"
+                >
+                  Saya sudah menerima pesanan
+                </ConfirmSubmit>
+              </form>
+            </section>
+          )}
 
           {proofs.length > 0 && (
             <section className="card p-5 sm:p-6">

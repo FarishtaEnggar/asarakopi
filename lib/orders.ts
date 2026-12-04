@@ -41,13 +41,13 @@ export const ORDER_STATUS = {
     label: "Dikirim",
     short: "Dikirim",
     tone: "blue",
-    hint: "Pesanan sedang dalam perjalanan.",
+    hint: "Pesanan sedang dalam perjalanan. Setelah diterima, konfirmasi di halaman pesanan agar status menjadi selesai.",
   },
   completed: {
     label: "Selesai",
     short: "Selesai",
     tone: "neutral",
-    hint: "Pesanan sudah selesai. Terima kasih sudah memesan.",
+    hint: "Pesanan sudah dikonfirmasi diterima. Terima kasih sudah memesan.",
   },
   cancelled: {
     label: "Dibatalkan",

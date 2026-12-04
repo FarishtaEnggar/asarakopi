@@ -10,7 +10,6 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import {
   cancelOrderAdminAction,
-  markCompletedAction,
   markProcessingAction,
   markShippedAction,
   rejectPaymentAction,
@@ -277,10 +276,11 @@ export default async function AdminOrderDetailPage({
             )}
 
             {order.status === "shipped" && (
-              <form action={markCompletedAction} className="mt-4">
-                <input type="hidden" name="id" value={order.id} />
-                <SubmitButton className="btn btn-primary">Tandai selesai</SubmitButton>
-              </form>
+              <div className="mt-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm leading-relaxed text-sky-900">
+                Menunggu pelanggan mengonfirmasi bahwa pesanan sudah diterima.
+                Status akan berubah menjadi <strong>Selesai</strong> dari halaman
+                pesanan pelanggan.
+              </div>
             )}
 
             {["cancelled", "expired", "completed"].includes(order.status) && (
